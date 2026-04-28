@@ -1,0 +1,2392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0a0a0f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ASP Builder">
+<link rel="manifest" id="manifest-placeholder">
+<title>ASP Workout Program Builder</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --bg2: #111118;
+    --bg3: #1a1a24;
+    --card: #16161f;
+    --card2: #1e1e2a;
+    --border: #2a2a3a;
+    --accent: #e8003d;
+    --accent2: #ff2255;
+    --accent3: #ff6680;
+    --gold: #f0a500;
+    --green: #00c97a;
+    --blue: #0099ff;
+    --text: #f0f0f8;
+    --text2: #9090b0;
+    --text3: #5a5a7a;
+    --font-display: 'Barlow Condensed', sans-serif;
+    --font-body: 'Barlow', sans-serif;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 4px 24px rgba(0,0,0,0.4);
+    --shadow-accent: 0 0 30px rgba(232,0,61,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ===== LAYOUT ===== */
+  .app-shell { display: flex; flex-direction: column; min-height: 100vh; }
+
+  .top-bar {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 22px;
+    letter-spacing: 1px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-badge {
+    background: var(--accent);
+    color: white;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 4px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .nav-tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--bg3);
+    padding: 4px;
+    border-radius: var(--radius-sm);
+  }
+
+  .nav-tab {
+    padding: 6px 16px;
+    border-radius: 6px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    color: var(--text2);
+    transition: all 0.2s;
+  }
+
+  .nav-tab.active {
+    background: var(--accent);
+    color: white;
+  }
+
+  .nav-tab:hover:not(.active) { color: var(--text); background: var(--card); }
+
+  .main-content {
+    flex: 1;
+    padding: 28px 28px;
+    max-width: 1400px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  /* ===== VIEWS ===== */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* ===== SECTION HEADERS ===== */
+  .section-header {
+    margin-bottom: 28px;
+  }
+
+  .section-title {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 32px;
+    letter-spacing: 1px;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .section-title span { color: var(--accent); }
+
+  .section-sub {
+    color: var(--text2);
+    font-size: 14px;
+    font-weight: 400;
+  }
+
+  /* ===== CARDS ===== */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    transition: border-color 0.2s;
+  }
+
+  .card:hover { border-color: #3a3a50; }
+  .card.accent-border { border-color: var(--accent); box-shadow: var(--shadow-accent); }
+
+  .card-title {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 16px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text2);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-title .dot {
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+  }
+
+  /* ===== GRID ===== */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+  .grid-auto { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+
+  /* ===== FORM ELEMENTS ===== */
+  .form-group { margin-bottom: 18px; }
+
+  .form-label {
+    display: block;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text2);
+    margin-bottom: 8px;
+  }
+
+  .form-input, .form-select, .form-textarea {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+  }
+
+  .form-input:focus, .form-select:focus, .form-textarea:focus {
+    border-color: var(--accent);
+  }
+
+  .form-select {
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239090b0' stroke-width='2' fill='none'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 36px;
+  }
+
+  .form-textarea { resize: vertical; min-height: 80px; }
+
+  /* ===== BUTTONS ===== */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: white;
+  }
+  .btn-primary:hover { background: var(--accent2); transform: translateY(-1px); box-shadow: 0 4px 16px rgba(232,0,61,0.3); }
+
+  .btn-secondary {
+    background: var(--bg3);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text2);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { color: var(--text); border-color: #4a4a60; }
+
+  .btn-success { background: var(--green); color: #001a0d; }
+  .btn-success:hover { opacity: 0.9; }
+
+  .btn-gold { background: var(--gold); color: #1a0e00; }
+  .btn-gold:hover { opacity: 0.9; }
+
+  .btn-sm { padding: 6px 14px; font-size: 12px; }
+  .btn-lg { padding: 14px 28px; font-size: 16px; }
+  .btn-full { width: 100%; justify-content: center; }
+
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
+
+  /* ===== TAGS / BADGES ===== */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .badge-red { background: rgba(232,0,61,0.15); color: var(--accent2); border: 1px solid rgba(232,0,61,0.3); }
+  .badge-green { background: rgba(0,201,122,0.12); color: var(--green); border: 1px solid rgba(0,201,122,0.25); }
+  .badge-gold { background: rgba(240,165,0,0.12); color: var(--gold); border: 1px solid rgba(240,165,0,0.25); }
+  .badge-blue { background: rgba(0,153,255,0.12); color: var(--blue); border: 1px solid rgba(0,153,255,0.25); }
+  .badge-gray { background: rgba(144,144,176,0.1); color: var(--text2); border: 1px solid var(--border); }
+
+  /* ===== CHIP SELECTOR ===== */
+  .chip-group { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .chip {
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--bg3);
+    color: var(--text2);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: all 0.15s;
+    user-select: none;
+  }
+
+  .chip:hover { border-color: var(--accent3); color: var(--text); }
+  .chip.selected { background: rgba(232,0,61,0.15); border-color: var(--accent); color: var(--accent2); }
+
+  /* ===== DIVIDER ===== */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 24px 0;
+  }
+
+  /* ===== CLIENT ROSTER CARDS ===== */
+  .client-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .client-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 100%;
+    background: var(--accent);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .client-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: var(--shadow); }
+  .client-card:hover::before { opacity: 1; }
+
+  .client-name {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 18px;
+    margin-bottom: 6px;
+  }
+
+  .client-meta {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+
+  .client-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* ===== PROGRAM TABLE ===== */
+  .program-table-wrap {
+    overflow-x: auto;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+  }
+
+  .program-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  .program-table th {
+    background: var(--bg3);
+    padding: 10px 14px;
+    text-align: left;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text2);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  .program-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid rgba(42,42,58,0.5);
+    vertical-align: top;
+    color: var(--text);
+  }
+
+  .program-table tr:last-child td { border-bottom: none; }
+
+  .program-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+  .exercise-cell {
+    min-width: 220px;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .exercise-name { font-weight: 500; line-height: 1.4; }
+  .exercise-note { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+  .order-cell {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 16px;
+    color: var(--accent);
+    min-width: 40px;
+  }
+
+  .swap-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text3);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 10px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s;
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+
+  .swap-btn:hover { border-color: var(--accent3); color: var(--accent3); }
+
+  /* ===== PHASE CARDS ===== */
+  .phase-header {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+
+  .phase-header:hover { border-color: var(--accent); }
+  .phase-header.open { border-color: var(--accent); border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+
+  .phase-title-group { display: flex; align-items: center; gap: 14px; }
+
+  .phase-number {
+    width: 36px; height: 36px;
+    background: var(--accent);
+    color: white;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 16px;
+  }
+
+  .phase-name {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 20px;
+    letter-spacing: 0.5px;
+  }
+
+  .phase-meta { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+  .phase-body {
+    display: none;
+    border: 1px solid var(--accent);
+    border-top: none;
+    border-radius: 0 0 var(--radius) var(--radius);
+    padding: 24px;
+    background: var(--card);
+    margin-bottom: 16px;
+  }
+
+  .phase-body.open { display: block; }
+
+  /* ===== AI LOADING ===== */
+  .ai-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 24px;
+    gap: 20px;
+  }
+
+  .ai-spinner {
+    width: 48px; height: 48px;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .ai-loading-text {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 16px;
+    color: var(--text2);
+    letter-spacing: 1px;
+    text-align: center;
+  }
+
+  .ai-loading-sub {
+    font-size: 13px;
+    color: var(--text3);
+    text-align: center;
+    max-width: 360px;
+  }
+
+  /* ===== COACHING NOTES ===== */
+  .coaching-note {
+    background: rgba(232,0,61,0.06);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--text2);
+    margin: 12px 0;
+    line-height: 1.6;
+  }
+
+  .coaching-note strong { color: var(--accent2); }
+
+  /* ===== STAT BARS ===== */
+  .stat-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+
+  .stat-label {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--text2);
+    min-width: 120px;
+  }
+
+  .stat-bar-track {
+    flex: 1;
+    height: 6px;
+    background: var(--bg3);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .stat-bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 3px;
+    transition: width 0.5s ease;
+  }
+
+  .stat-value {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--text);
+    min-width: 40px;
+    text-align: right;
+  }
+
+  /* ===== CARDIO SECTION ===== */
+  .cardio-block {
+    background: rgba(0,153,255,0.06);
+    border: 1px solid rgba(0,153,255,0.2);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+
+  .cardio-title {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 16px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--blue);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* ===== MODAL ===== */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    backdrop-filter: blur(4px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+  .modal {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    width: 100%;
+    max-width: 560px;
+    max-height: 90vh;
+    overflow-y: auto;
+    transform: translateY(20px);
+    transition: transform 0.2s;
+  }
+
+  .modal-overlay.open .modal { transform: translateY(0); }
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+  }
+
+  .modal-title {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 22px;
+    letter-spacing: 0.5px;
+  }
+
+  .modal-close {
+    width: 32px; height: 32px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text2);
+    font-size: 18px;
+    line-height: 1;
+    transition: all 0.15s;
+  }
+
+  .modal-close:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ===== EMPTY STATE ===== */
+  .empty-state {
+    text-align: center;
+    padding: 80px 24px;
+    color: var(--text3);
+  }
+
+  .empty-icon { font-size: 48px; margin-bottom: 16px; opacity: 0.5; }
+
+  .empty-title {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 22px;
+    color: var(--text2);
+    margin-bottom: 8px;
+  }
+
+  .empty-sub { font-size: 14px; margin-bottom: 24px; }
+
+  /* ===== INLINE PROGRAM VIEWER ===== */
+  .program-viewer { animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ===== SESSION TABS ===== */
+  .session-tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+
+  .session-tab {
+    padding: 7px 16px;
+    border-radius: 6px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--bg3);
+    color: var(--text2);
+    transition: all 0.15s;
+  }
+
+  .session-tab.active {
+    background: var(--card2);
+    border-color: var(--accent);
+    color: var(--text);
+  }
+
+  .session-tab:hover:not(.active) { border-color: #3a3a50; color: var(--text); }
+
+  /* ===== WEEK PROGRESSION ===== */
+  .week-row {
+    display: grid;
+    grid-template-columns: 60px repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 6px;
+    align-items: center;
+  }
+
+  .week-label {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 12px;
+    color: var(--text3);
+    text-align: center;
+  }
+
+  /* ===== SCROLLBAR ===== */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg2); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: #3a3a50; }
+
+  /* ===== TOAST ===== */
+  .toast-container {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 300;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .toast {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 20px;
+    font-size: 14px;
+    color: var(--text);
+    box-shadow: var(--shadow);
+    animation: slideIn 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 240px;
+  }
+
+  .toast.success { border-color: var(--green); }
+  .toast.error { border-color: var(--accent); }
+
+  @keyframes slideIn { from { transform: translateX(60px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+  /* ===== COPY BLOCK ===== */
+  .copy-block {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px;
+    font-family: monospace;
+    font-size: 12px;
+    color: var(--text2);
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 300px;
+    overflow-y: auto;
+    line-height: 1.6;
+  }
+
+  /* ===== PROGRESS INDICATOR ===== */
+  .step-indicator {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin-bottom: 32px;
+  }
+
+  .step {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+  }
+
+  .step-circle {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 12px;
+    color: var(--text3);
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+
+  .step.active .step-circle { border-color: var(--accent); color: var(--accent); }
+  .step.done .step-circle { background: var(--accent); border-color: var(--accent); color: white; }
+
+  .step-name {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--text3);
+  }
+
+  .step.active .step-name { color: var(--text); }
+  .step.done .step-name { color: var(--text2); }
+
+  .step-line {
+    flex: 1;
+    height: 2px;
+    background: var(--border);
+    margin: 0 8px;
+  }
+
+  .step.done + .step-line { background: var(--accent); }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 768px) {
+    .main-content { padding: 16px; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .top-bar { padding: 0 16px; }
+    .nav-tabs { display: none; }
+    .section-title { font-size: 24px; }
+  }
+
+  /* ===== AI RESPONSE CONTENT ===== */
+  .ai-content {
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--text2);
+  }
+
+  .ai-content strong { color: var(--text); }
+  .ai-content em { color: var(--accent3); font-style: normal; }
+
+  /* ===== INLINE EDIT ===== */
+  .inline-edit {
+    background: transparent;
+    border: none;
+    border-bottom: 1px dashed var(--border);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 13px;
+    width: 100%;
+    outline: none;
+    padding: 2px 4px;
+  }
+
+  .inline-edit:focus { border-color: var(--accent); }
+
+  /* ===== FLOW STATES ===== */
+  #builder-flow { display: none; }
+  #builder-flow.active { display: block; }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- API KEY BANNER -->
+  <div id="api-key-banner" style="background:#1a0a10;border-bottom:1px solid #3a1020;padding:10px 24px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+    <span style="font-family:Barlow Condensed,sans-serif;font-weight:700;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#ff6680;white-space:nowrap;">API KEY</span>
+    <input id="api-key-input" type="password" placeholder="Paste Anthropic API key (sk-ant-...)" style="flex:1;min-width:240px;background:#0a0a0f;border:1px solid #3a1020;border-radius:6px;padding:7px 12px;color:#f0f0f8;font-size:13px;outline:none;" />
+    <button onclick="saveApiKey()" style="background:#e8003d;color:white;border:none;border-radius:6px;padding:7px 16px;font-family:Barlow Condensed,sans-serif;font-weight:700;font-size:12px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;">Save</button>
+    <span id="key-status" style="font-size:12px;color:#9090b0;"></span>
+    <a href="https://console.anthropic.com/settings/keys" target="_blank" style="font-size:12px;color:#9090b0;text-decoration:none;">Get key</a>
+  </div>
+
+  <!-- TOP BAR -->
+  <div class="top-bar">
+    <div class="logo">
+      ⚡ ASPBUILDER
+      <span class="logo-badge">AI</span>
+    </div>
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="switchView('roster')">Clients</button>
+      <button class="nav-tab" onclick="switchView('builder')">Builder</button>
+      <button class="nav-tab" onclick="switchView('library')">Library</button>
+    </div>
+    <button class="btn btn-primary btn-sm" onclick="openNewClientModal()">+ New Client</button>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content">
+
+    <!-- ===== ROSTER VIEW ===== -->
+    <div class="view active" id="view-roster">
+      <div class="section-header">
+        <div class="section-title">Client <span>Roster</span></div>
+        <div class="section-sub">Select a client to build or view their program</div>
+      </div>
+      <div id="roster-grid" class="grid-auto">
+        <div class="empty-state" id="roster-empty">
+          <div class="empty-icon">👤</div>
+          <div class="empty-title">No clients yet</div>
+          <div class="empty-sub">Add your first client to get started</div>
+          <button class="btn btn-primary" onclick="openNewClientModal()">+ Add Client</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== BUILDER VIEW ===== -->
+    <div class="view" id="view-builder">
+      <div id="builder-select-prompt">
+        <div class="empty-state">
+          <div class="empty-icon">🏗️</div>
+          <div class="empty-title">Select a Client First</div>
+          <div class="empty-sub">Go to the Clients tab and click "Build Program" on a client card</div>
+          <button class="btn btn-secondary" onclick="switchView('roster')">← Go to Clients</button>
+        </div>
+      </div>
+
+      <div id="builder-flow">
+        <!-- Step Indicator -->
+        <div class="step-indicator" id="step-indicator">
+          <div class="step active" id="step-1">
+            <div class="step-circle">1</div>
+            <div class="step-name">Configure</div>
+          </div>
+          <div class="step-line"></div>
+          <div class="step" id="step-2">
+            <div class="step-circle">2</div>
+            <div class="step-name">Generate</div>
+          </div>
+          <div class="step-line"></div>
+          <div class="step" id="step-3">
+            <div class="step-circle">3</div>
+            <div class="step-name">Review</div>
+          </div>
+          <div class="step-line"></div>
+          <div class="step" id="step-4">
+            <div class="step-circle">4</div>
+            <div class="step-name">Export</div>
+          </div>
+        </div>
+
+        <!-- Step 1: Configure -->
+        <div id="builder-step-1">
+          <div class="section-header">
+            <div class="section-title">Configure <span>Program</span></div>
+            <div class="section-sub" id="builder-client-name-display">for —</div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <div class="card" style="margin-bottom:20px">
+                <div class="card-title"><span class="dot"></span>Training Goal</div>
+                <div class="chip-group" id="goal-chips">
+                  <div class="chip selected" data-val="fat_loss">Fat Loss</div>
+                  <div class="chip" data-val="muscle_gain">Muscle Gain</div>
+                  <div class="chip" data-val="body_recomp">Body Recomp</div>
+                  <div class="chip" data-val="strength">Strength</div>
+                  <div class="chip" data-val="athletic">Athletic Performance</div>
+                  <div class="chip" data-val="maintenance">Maintenance</div>
+                </div>
+              </div>
+
+              <div class="card" style="margin-bottom:20px">
+                <div class="card-title"><span class="dot"></span>Training Split</div>
+                <div class="form-group">
+                  <label class="form-label">Auto-Recommended Split</label>
+                  <div id="auto-split-display" class="coaching-note">Select days/week to see recommendation</div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Override Split (optional)</label>
+                  <select class="form-select" id="split-override">
+                    <option value="">— Use Auto-Recommended —</option>
+                    <option value="2day_full">2-Day: Full Body A/B</option>
+                    <option value="2day_ant_post">2-Day: Anterior/Posterior Chain</option>
+                    <option value="3day_upper_lower">3-Day: Upper/Lower/Arms</option>
+                    <option value="4day_bro">4-Day: Chest+Bi / Back+Tri / Legs+Abs / Shoulders+Calves</option>
+                    <option value="gbc">GBC Full Body</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-title"><span class="dot"></span>Phase Structure</div>
+                <div class="form-group">
+                  <label class="form-label">Number of Phases</label>
+                  <select class="form-select" id="num-phases">
+                    <option value="1">1 Phase (single block)</option>
+                    <option value="2">2 Phases</option>
+                    <option value="3" selected>3 Phases (recommended)</option>
+                    <option value="4">4 Phases (advanced)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Weeks per Phase</label>
+                  <select class="form-select" id="weeks-per-phase">
+                    <option value="4">4 weeks</option>
+                    <option value="6" selected>6 weeks</option>
+                    <option value="8">8 weeks</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="card" style="margin-bottom:20px">
+                <div class="card-title"><span class="dot"></span>Available Equipment</div>
+                <div class="chip-group" id="equipment-chips">
+                  <div class="chip selected" data-val="barbell">Barbell</div>
+                  <div class="chip selected" data-val="dumbbells">Dumbbells</div>
+                  <div class="chip selected" data-val="cables">Cable Machine</div>
+                  <div class="chip selected" data-val="machines">Pin Machines</div>
+                  <div class="chip" data-val="kettlebells">Kettlebells</div>
+                  <div class="chip" data-val="resistance_bands">Resistance Bands</div>
+                  <div class="chip" data-val="bodyweight">Bodyweight Only</div>
+                  <div class="chip" data-val="trx">TRX/Suspension</div>
+                  <div class="chip" data-val="strongman">Strongman (sled/yoke)</div>
+                </div>
+              </div>
+
+              <div class="card" style="margin-bottom:20px">
+                <div class="card-title"><span class="dot"></span>Special Considerations</div>
+                <div class="form-group">
+                  <label class="form-label">Injuries / Limitations</label>
+                  <textarea class="form-textarea" id="injuries-input" placeholder="e.g. Lower back pain, right shoulder impingement, knee surgery 2023..."></textarea>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Muscle Imbalances</label>
+                  <textarea class="form-textarea" id="imbalances-input" placeholder="e.g. Left quad dominant, weak posterior chain, tight hip flexors..."></textarea>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Additional Coach Notes</label>
+                  <textarea class="form-textarea" id="coach-notes-input" placeholder="Any other programming considerations..."></textarea>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-title"><span class="dot"></span>Cardio Protocol</div>
+                <div class="form-group">
+                  <label class="form-label">Include Cardio?</label>
+                  <select class="form-select" id="cardio-type">
+                    <option value="hiit">HIIT (recommended)</option>
+                    <option value="liss">LISS / Steady State</option>
+                    <option value="both">Both HIIT + LISS</option>
+                    <option value="none">None / Weights Only</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Cardio Days per Week</label>
+                  <select class="form-select" id="cardio-days">
+                    <option value="1">1x / week</option>
+                    <option value="2" selected>2x / week</option>
+                    <option value="3">3x / week</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:24px; display:flex; gap:12px; justify-content:flex-end">
+            <button class="btn btn-secondary" onclick="switchView('roster')">← Back</button>
+            <button class="btn btn-primary btn-lg" onclick="generateProgram()">
+              ⚡ Generate AI Program
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 2: Generating -->
+        <div id="builder-step-2" style="display:none">
+          <div class="ai-loading">
+            <div class="ai-spinner"></div>
+            <div class="ai-loading-text" id="loading-msg">Analyzing client profile...</div>
+            <div class="ai-loading-sub" id="loading-sub">Building your periodised program using ASP methodology. This takes about 30 seconds.</div>
+          </div>
+        </div>
+
+        <!-- Step 3: Review Program -->
+        <div id="builder-step-3" style="display:none">
+          <div class="section-header" style="display:flex; justify-content:space-between; align-items:flex-start">
+            <div>
+              <div class="section-title" id="program-title-display">Program <span>Ready</span></div>
+              <div class="section-sub" id="program-sub-display">—</div>
+            </div>
+            <div style="display:flex; gap:10px">
+              <button class="btn btn-secondary" onclick="goToStep(1)">⟵ Reconfigure</button>
+              <button class="btn btn-gold" onclick="goToStep(4)">Export →</button>
+            </div>
+          </div>
+
+          <!-- AI Coaching Summary -->
+          <div class="card accent-border" style="margin-bottom:24px">
+            <div class="card-title"><span class="dot"></span>AI Coaching Summary</div>
+            <div id="ai-coaching-summary" class="ai-content"></div>
+          </div>
+
+          <!-- Phase Accordion -->
+          <div id="phases-container"></div>
+
+          <!-- Cardio Block -->
+          <div id="cardio-output" style="margin-top:8px"></div>
+        </div>
+
+        <!-- Step 4: Export -->
+        <div id="builder-step-4" style="display:none">
+          <div class="section-header">
+            <div class="section-title">Export <span>Program</span></div>
+            <div class="section-sub">Copy to Trainerize or save to roster</div>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-title"><span class="dot"></span>Trainerize Format</div>
+              <p style="font-size:13px; color:var(--text2); margin-bottom:16px; line-height:1.6">
+                Formatted for easy copy-paste into Trainerize. Each exercise includes all programming variables.
+              </p>
+              <button class="btn btn-primary btn-full" onclick="copyTrainerizeFormat()">📋 Copy for Trainerize</button>
+            </div>
+            <div class="card">
+              <div class="card-title"><span class="dot"></span>Save to Roster</div>
+              <p style="font-size:13px; color:var(--text2); margin-bottom:16px; line-height:1.6">
+                Save this program to the client's profile for future reference and editing.
+              </p>
+              <button class="btn btn-success btn-full" onclick="saveToRoster()">💾 Save Program</button>
+            </div>
+          </div>
+          <div class="card" style="margin-top:20px">
+            <div class="card-title"><span class="dot"></span>Full Program Text</div>
+            <div id="export-text-block" class="copy-block" style="margin-top:8px"></div>
+          </div>
+          <div style="margin-top:20px; display:flex; gap:12px; justify-content:flex-end">
+            <button class="btn btn-secondary" onclick="goToStep(3)">← Review</button>
+            <button class="btn btn-primary" onclick="switchView('roster')">Done ✓</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== REFERENCE LIBRARY VIEW ===== -->
+    <div class="view" id="view-library">
+      <div class="section-header">
+        <div class="section-title">ASP <span>Reference Library</span></div>
+        <div class="section-sub">Quick-access programming reference tables</div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:20px">
+        <div class="card">
+          <div class="card-title"><span class="dot"></span>Table 2.1 — Training Effects</div>
+          <div class="program-table-wrap" style="margin-top:8px">
+            <table class="program-table">
+              <thead><tr><th>Effect</th><th>Reps</th><th>TUT</th><th>Type</th></tr></thead>
+              <tbody>
+                <tr><td><span class="badge badge-blue">Muscular Endurance</span></td><td>13+</td><td>&gt;75s</td><td>Fat Loss</td></tr>
+                <tr><td><span class="badge badge-green">Hypertrophy</span></td><td>7–12</td><td>40–75s</td><td>Sarcoplasmic</td></tr>
+                <tr><td><span class="badge badge-gold">Functional Hyp.</span></td><td>4–6</td><td>20–40s</td><td>Myofibrillar</td></tr>
+                <tr><td><span class="badge badge-red">Strength</span></td><td>1–3</td><td>10–20s</td><td>Neural</td></tr>
+                <tr><td><span class="badge badge-red">Power</span></td><td>1–3</td><td>0–10s</td><td>ATP</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span class="dot"></span>Table 2.2 — Rest Between Sets</div>
+          <div class="program-table-wrap" style="margin-top:8px">
+            <table class="program-table">
+              <thead><tr><th>Effect</th><th>Agonist Rest</th><th>Work:Rest</th></tr></thead>
+              <tbody>
+                <tr><td>Muscular End.</td><td>0–60s</td><td>1:0 to 1:1</td></tr>
+                <tr><td>Hypertrophy</td><td>45–120s</td><td>1:0.5 to 1:2</td></tr>
+                <tr><td>Functional Hyp.</td><td>120–240s</td><td>1:3 to 1:6</td></tr>
+                <tr><td>Strength</td><td>240–300s</td><td>1:6 to 1:15</td></tr>
+                <tr><td>Power</td><td>240–300s</td><td>1:6 to 1:15</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:20px">
+        <div class="card">
+          <div class="card-title"><span class="dot"></span>Accumulation Techniques</div>
+          <div style="display:flex; flex-direction:column; gap:8px; margin-top:8px">
+            <div style="display:flex; justify-content:space-between; padding:8px 12px; background:var(--bg3); border-radius:6px; font-size:13px">
+              <span>Drop Sets</span><span class="badge badge-green">Max Fatigue</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; padding:8px 12px; background:var(--bg3); border-radius:6px; font-size:13px">
+              <span>Supersets</span><span class="badge badge-green">Time Efficient</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; padding:8px 12px; background:var(--bg3); border-radius:6px; font-size:13px">
+              <span>Pre-Exhaustion</span><span class="badge badge-green">Isolation → Compound</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; padding:8px 12px; background:var(--bg3); border-radius:6px; font-size:13px">
+              <span>Post-Exhaustion</span><span class="badge badge-green">Compound → Isolation</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; padding:8px 12px; background:var(--bg3); border-radius:6px; font-size:13px">
+              <span>Doubles</span><span class="badge badge-green">Sandwich Method</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; padding:8px 12px; background:var(--bg3); border-radius:6px; font-size:13px">
+              <span>Death Circuits</span><span class="badge badge-gold">4+ Exercises</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; padding:8px 12px; background:var(--bg3); border-radius:6px; font-size:13px">
+              <span>GVT</span><span class="badge badge-gold">10×10 @ 60–65%</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; padding:8px 12px; background:var(--bg3); border-radius:6px; font-size:13px">
+              <span>GBC</span><span class="badge badge-gold">Full Body Supersets</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span class="dot"></span>Intensification Techniques</div>
+          <div style="display:flex; flex-direction:column; gap:8px; margin-top:8px">
+            <div style="display:flex; justify-content:space-between; padding:8px 12px; background:var(--bg3); border-radius:6px; font-size:13px">
+              <span>5×5</span><span class="badge badge-red">80–85% 1RM</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; padding:8px 12px; background:var(--bg3); border-radius:6px; font-size:13px">
+              <span>Cluster Training</span><span class="badge badge-red">5×5 singles, 10–15s pause</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; padding:8px 12px; background:var(--bg3); border-radius:6px; font-size:13px">
+              <span>Modified Strongman</span><span class="badge badge-red">Speed-based</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; padding:8px 12px; background:var(--bg3); border-radius:6px; font-size:13px">
+              <span>5-4-3-2-1</span><span class="badge badge-red">Descending reps</span>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="card-title" style="margin-top:0"><span class="dot"></span>Tempo Guide</div>
+          <div class="coaching-note" style="font-size:12px">
+            <strong>Format: ECCENTRIC — ISO pause — CONCENTRIC — ISO pause</strong><br>
+            Example: 3120 = 3s lower, 1s pause at bottom, 2s lift, 0s pause at top.<br><br>
+            Eccentric 4–6s = maximum hypertrophy stimulus.<br>
+            Explosive concentric (X/0) = power/strength training.
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="dot"></span>Training Order Priority (ASP)</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px">
+          <div style="padding:8px 14px; background:var(--bg3); border-radius:6px; font-size:13px; display:flex; align-items:center; gap:6px">
+            <span style="color:var(--accent); font-family:var(--font-display); font-weight:800">1</span> Free Weights → Machines
+          </div>
+          <div style="padding:8px 14px; background:var(--bg3); border-radius:6px; font-size:13px; display:flex; align-items:center; gap:6px">
+            <span style="color:var(--accent); font-family:var(--font-display); font-weight:800">2</span> Larger → Smaller Muscles
+          </div>
+          <div style="padding:8px 14px; background:var(--bg3); border-radius:6px; font-size:13px; display:flex; align-items:center; gap:6px">
+            <span style="color:var(--accent); font-family:var(--font-display); font-weight:800">3</span> Compound → Isolation
+          </div>
+          <div style="padding:8px 14px; background:var(--bg3); border-radius:6px; font-size:13px; display:flex; align-items:center; gap:6px">
+            <span style="color:var(--accent); font-family:var(--font-display); font-weight:800">4</span> Neurological → Metabolic
+          </div>
+          <div style="padding:8px 14px; background:var(--bg3); border-radius:6px; font-size:13px; display:flex; align-items:center; gap:6px">
+            <span style="color:var(--accent); font-family:var(--font-display); font-weight:800">5</span> More Technical → Less Technical
+          </div>
+          <div style="padding:8px 14px; background:var(--bg3); border-radius:6px; font-size:13px; display:flex; align-items:center; gap:6px">
+            <span style="color:var(--accent); font-family:var(--font-display); font-weight:800">6</span> Higher Velocity → Lower Velocity
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main-content -->
+</div><!-- /app-shell -->
+
+<!-- ===== NEW CLIENT MODAL ===== -->
+<div class="modal-overlay" id="new-client-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Add New Client</div>
+      <button class="modal-close" onclick="closeModal('new-client-modal')">×</button>
+    </div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label class="form-label">Full Name *</label>
+        <input class="form-input" id="c-name" placeholder="e.g. Bea Santos" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Gender</label>
+        <select class="form-select" id="c-gender">
+          <option value="female">Female</option>
+          <option value="male">Male</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label class="form-label">Training Age</label>
+        <select class="form-select" id="c-training-age">
+          <option value="beginner">Beginner (0–1 yr)</option>
+          <option value="intermediate">Intermediate (1–3 yrs)</option>
+          <option value="advanced">Advanced (3+ yrs)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Fitness Level</label>
+        <select class="form-select" id="c-fitness-level">
+          <option value="beginner">Beginner</option>
+          <option value="intermediate">Intermediate</option>
+          <option value="advanced">Advanced</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label class="form-label">Body Type</label>
+        <select class="form-select" id="c-body-type">
+          <option value="ectomorph">Ectomorph (lean, hard gainer)</option>
+          <option value="mesomorph">Mesomorph (athletic)</option>
+          <option value="endomorph">Endomorph (stocky, easy gainer)</option>
+          <option value="ecto_meso">Ecto-Mesomorph</option>
+          <option value="endo_meso">Endo-Mesomorph</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Days Available / Week</label>
+        <select class="form-select" id="c-days">
+          <option value="2">2 days</option>
+          <option value="3">3 days</option>
+          <option value="4" selected>4 days</option>
+          <option value="5">5 days</option>
+          <option value="6">6 days</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Primary Goal</label>
+      <select class="form-select" id="c-goal">
+        <option value="fat_loss">Fat Loss</option>
+        <option value="muscle_gain">Muscle Gain / Hypertrophy</option>
+        <option value="body_recomp">Body Recomposition</option>
+        <option value="strength">Strength</option>
+        <option value="athletic">Athletic Performance</option>
+        <option value="maintenance">Maintenance</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Primary Limitation</label>
+      <select class="form-select" id="c-limitation">
+        <option value="none">None</option>
+        <option value="time">Time (short sessions)</option>
+        <option value="equipment">Limited Equipment</option>
+        <option value="injury">Injury / Physical</option>
+        <option value="motivation">Motivation / Adherence</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Injuries / Notes</label>
+      <textarea class="form-textarea" id="c-injuries" placeholder="Any injuries, surgery history, mobility limitations..."></textarea>
+    </div>
+
+    <div style="display:flex; gap:12px; justify-content:flex-end; margin-top:8px">
+      <button class="btn btn-ghost" onclick="closeModal('new-client-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveNewClient()">Save Client</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SWAP EXERCISE MODAL ===== -->
+<div class="modal-overlay" id="swap-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Swap Exercise</div>
+      <button class="modal-close" onclick="closeModal('swap-modal')">×</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Current Exercise</label>
+      <div id="swap-current" class="coaching-note"></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">New Exercise</label>
+      <input class="form-input" id="swap-new-input" placeholder="Type replacement exercise..." />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Reason for Swap</label>
+      <select class="form-select" id="swap-reason">
+        <option value="equipment">No Equipment Available</option>
+        <option value="injury">Injury / Pain</option>
+        <option value="preference">Client Preference</option>
+        <option value="plateau">Breaking Plateau</option>
+        <option value="progression">Phase Progression</option>
+      </select>
+    </div>
+    <div style="display:flex; gap:12px; justify-content:flex-end; margin-top:8px">
+      <button class="btn btn-ghost" onclick="closeModal('swap-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="confirmSwap()">Swap ✓</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+// ===== APP STATE =====
+let APP = {
+  clients: [],
+  currentClient: null,
+  currentProgram: null,
+  swapTarget: null,
+  builderConfig: {}
+};
+
+// ===== STORAGE =====
+async function loadData() {
+  try {
+    const r = await window.storage.get('asp_clients');
+    if (r) APP.clients = JSON.parse(r.value);
+  } catch(e) { APP.clients = []; }
+  renderRoster();
+}
+
+async function saveData() {
+  try {
+    await window.storage.set('asp_clients', JSON.stringify(APP.clients));
+  } catch(e) { console.error('Save error', e); }
+}
+
+async function saveCurrentProgram() {
+  if (!APP.currentClient || !APP.currentProgram) return;
+  const idx = APP.clients.findIndex(c => c.id === APP.currentClient.id);
+  if (idx > -1) {
+    if (!APP.clients[idx].programs) APP.clients[idx].programs = [];
+    const existing = APP.clients[idx].programs.findIndex(p => p.id === APP.currentProgram.id);
+    if (existing > -1) {
+      APP.clients[idx].programs[existing] = APP.currentProgram;
+    } else {
+      APP.clients[idx].programs.push(APP.currentProgram);
+    }
+    // Update currentClient reference too
+    APP.currentClient = APP.clients[idx];
+    await saveData();
+    renderRoster();
+  }
+}
+
+// ===== NAVIGATION =====
+function switchView(view) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('view-' + view).classList.add('active');
+  const tabs = document.querySelectorAll('.nav-tab');
+  const viewMap = { roster: 0, builder: 1, library: 2 };
+  if (tabs[viewMap[view]]) tabs[viewMap[view]].classList.add('active');
+  // Restore client reference if switching to builder
+  if (view === 'builder') {
+    if (!APP.currentClient) {
+      const savedId = sessionStorage.getItem('asp_current_client_id') || localStorage.getItem('asp_last_client_id');
+      if (savedId && APP.clients.length > 0) {
+        APP.currentClient = APP.clients.find(c => c.id === savedId);
+      }
+    }
+    // Show prompt if still no client
+    const prompt = document.getElementById('builder-select-prompt');
+    const flow = document.getElementById('builder-flow');
+    if (!APP.currentClient) {
+      if (prompt) prompt.style.display = 'block';
+      if (flow) flow.classList.remove('active');
+    }
+  }
+}
+
+function goToStep(n) {
+  try {
+    // Make sure builder view is active
+    switchView('builder');
+
+    // Make sure builder flow is visible
+    const flow = document.getElementById('builder-flow');
+    const prompt = document.getElementById('builder-select-prompt');
+    if (flow) flow.classList.add('active');
+    if (prompt) prompt.style.display = 'none';
+
+    // Hide all steps safely
+    for (let s = 1; s <= 4; s++) {
+      const el = document.getElementById('builder-step-' + s);
+      if (el) el.style.display = 'none';
+    }
+
+    // Show target step
+    const target = document.getElementById('builder-step-' + n);
+    if (target) {
+      target.style.display = (n === 2) ? 'flex' : 'block';
+    }
+
+    // Update step indicator safely
+    for (let i = 1; i <= 4; i++) {
+      const el = document.getElementById('step-' + i);
+      if (!el) continue;
+      el.className = 'step';
+      if (i < n) el.classList.add('done');
+      else if (i === n) el.classList.add('active');
+    }
+  } catch(e) {
+    console.error('goToStep error:', e);
+  }
+}
+
+// ===== MODAL =====
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function openNewClientModal() {
+  // Clear form
+  ['c-name','c-injuries'].forEach(id => document.getElementById(id).value = '');
+  openModal('new-client-modal');
+}
+
+// ===== TOAST =====
+function showToast(msg, type='success') {
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.innerHTML = `${type === 'success' ? '✓' : '⚠'} ${msg}`;
+  container.appendChild(toast);
+  setTimeout(() => toast.remove(), 3000);
+}
+
+// ===== CLIENT MANAGEMENT =====
+function saveNewClient() {
+  const name = document.getElementById('c-name').value.trim();
+  if (!name) { showToast('Please enter a client name', 'error'); return; }
+
+  const client = {
+    id: Date.now().toString(),
+    name,
+    gender: document.getElementById('c-gender').value,
+    trainingAge: document.getElementById('c-training-age').value,
+    fitnessLevel: document.getElementById('c-fitness-level').value,
+    bodyType: document.getElementById('c-body-type').value,
+    days: parseInt(document.getElementById('c-days').value),
+    goal: document.getElementById('c-goal').value,
+    limitation: document.getElementById('c-limitation').value,
+    injuries: document.getElementById('c-injuries').value,
+    programs: [],
+    createdAt: new Date().toISOString()
+  };
+
+  APP.clients.push(client);
+  saveData();
+  closeModal('new-client-modal');
+  renderRoster();
+  showToast(`${name} added to roster`);
+}
+
+function renderRoster() {
+  const grid = document.getElementById('roster-grid');
+  const empty = document.getElementById('roster-empty');
+
+  if (APP.clients.length === 0) {
+    grid.innerHTML = '';
+    grid.appendChild(empty);
+    empty.style.display = 'block';
+    return;
+  }
+
+  empty.style.display = 'none';
+  grid.innerHTML = '';
+
+  APP.clients.forEach(client => {
+    const goalLabels = {
+      fat_loss: 'Fat Loss', muscle_gain: 'Muscle Gain', body_recomp: 'Body Recomp',
+      strength: 'Strength', athletic: 'Athletic', maintenance: 'Maintenance'
+    };
+    const bodyTypeLabels = {
+      ectomorph: 'Ectomorph', mesomorph: 'Mesomorph', endomorph: 'Endomorph',
+      ecto_meso: 'Ecto-Meso', endo_meso: 'Endo-Meso'
+    };
+
+    const programCount = (client.programs || []).length;
+
+    const card = document.createElement('div');
+    card.className = 'client-card';
+    card.innerHTML = `
+      <div class="client-name">${client.name}</div>
+      <div class="client-meta">
+        <span class="badge badge-${client.gender === 'female' ? 'red' : 'blue'}">${client.gender}</span>
+        <span class="badge badge-gray">${bodyTypeLabels[client.bodyType] || client.bodyType}</span>
+        <span class="badge badge-gold">${goalLabels[client.goal] || client.goal}</span>
+        <span class="badge badge-gray">${client.trainingAge}</span>
+      </div>
+      <div style="font-size:13px; color:var(--text2); display:flex; gap:16px; flex-wrap:wrap">
+        <span>📅 ${client.days}x/week</span>
+        <span>💪 ${client.fitnessLevel}</span>
+        ${client.injuries ? `<span style="color:var(--accent3)">⚠ ${client.injuries.substring(0,30)}${client.injuries.length > 30 ? '...' : ''}</span>` : ''}
+      </div>
+      ${programCount > 0 ? `<div style="font-size:12px; color:var(--green); margin-top:8px">✓ ${programCount} program${programCount > 1 ? 's' : ''} saved · Last: ${new Date(client.programs[client.programs.length-1].createdAt).toLocaleDateString()}</div>` : '<div style="font-size:12px; color:var(--text3); margin-top:8px">No programs yet</div>'}
+      <div class="client-actions">
+        <button class="btn btn-primary btn-sm" onclick="startBuilder('${client.id}')">⚡ Build Program</button>
+        ${programCount > 0 ? `<button class="btn btn-secondary btn-sm" onclick="viewLastProgram('${client.id}')">📋 View Last Program</button>` : ''}
+        <button class="btn btn-ghost btn-sm" onclick="deleteClient('${client.id}')">Delete</button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function deleteClient(id) {
+  if (!confirm('Delete this client and all their programs?')) return;
+  APP.clients = APP.clients.filter(c => c.id !== id);
+  saveData();
+  renderRoster();
+  showToast('Client deleted');
+}
+
+// ===== BUILDER =====
+function startBuilder(clientId) {
+  APP.currentClient = APP.clients.find(c => c.id === clientId);
+  if (!APP.currentClient) return;
+  sessionStorage.setItem('asp_current_client_id', clientId);
+  localStorage.setItem('asp_last_client_id', clientId);
+
+  // Show builder
+  switchView('builder');
+  document.getElementById('builder-select-prompt').style.display = 'none';
+  document.getElementById('builder-flow').classList.add('active');
+
+  // Set defaults from client profile
+  document.getElementById('builder-client-name-display').textContent = `for ${APP.currentClient.name}`;
+
+  // Pre-select goal chip based on client goal
+  document.querySelectorAll('#goal-chips .chip').forEach(chip => {
+    chip.classList.toggle('selected', chip.dataset.val === APP.currentClient.goal);
+  });
+
+  // Auto-recommend split
+  updateAutoSplit();
+
+  goToStep(1);
+}
+
+function viewLastProgram(clientId) {
+  const client = APP.clients.find(c => c.id === clientId);
+  if (!client || !client.programs || !client.programs.length) return;
+  APP.currentClient = client;
+  APP.currentProgram = client.programs[client.programs.length - 1];
+  switchView('builder');
+  document.getElementById('builder-select-prompt').style.display = 'none';
+  document.getElementById('builder-flow').classList.add('active');
+  renderProgramReview();
+  goToStep(3);
+}
+
+function updateAutoSplit() {
+  const days = APP.currentClient ? APP.currentClient.days : 4;
+  const goal = getSelectedChip('goal-chips') || APP.currentClient?.goal || 'fat_loss';
+  let rec = '';
+
+  if (days <= 2) rec = '2-Day Split: Full Body A / Full Body B';
+  else if (days === 3) {
+    if (['fat_loss', 'body_recomp'].includes(goal)) rec = '3-Day GBC Full Body (A/B/C)';
+    else rec = '3-Day: Upper Body / Lower Body / Arms';
+  } else if (days === 4) {
+    if (['fat_loss', 'body_recomp'].includes(goal)) rec = '4-Day: GBC Full Body x4 (varying emphasis)';
+    else rec = '4-Day: Chest+Bi / Back+Tri / Legs+Abs / Shoulders+Calves';
+  } else {
+    rec = '4–5 Day: Upper/Lower + Full Body + Specialisation Day';
+  }
+
+  document.getElementById('auto-split-display').innerHTML = `<strong>Recommended:</strong> ${rec}`;
+}
+
+function getSelectedChip(groupId) {
+  const el = document.querySelector(`#${groupId} .chip.selected`);
+  return el ? el.dataset.val : null;
+}
+
+// Chip toggle - use document delegation to work on all chip groups
+document.addEventListener('click', function(e) {
+  const chip = e.target.closest('.chip');
+  if (!chip) return;
+  const group = chip.closest('.chip-group');
+  if (!group) return;
+  const isGoalGroup = group.id === 'goal-chips';
+  if (isGoalGroup) {
+    group.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+    chip.classList.add('selected');
+    updateAutoSplit();
+  } else {
+    chip.classList.toggle('selected');
+  }
+});
+
+// ===== GENERATE PROGRAM =====
+async function generateProgram() {
+  try {
+  // Restore client from sessionStorage or localStorage
+  if (!APP.currentClient) {
+    const savedId = sessionStorage.getItem('asp_current_client_id') || localStorage.getItem('asp_last_client_id');
+    if (savedId && APP.clients.length > 0) {
+      APP.currentClient = APP.clients.find(c => c.id === savedId);
+    }
+  }
+  // Last resort: use first client in roster
+  if (!APP.currentClient && APP.clients.length > 0) {
+    APP.currentClient = APP.clients[0];
+  }
+  const client = APP.currentClient;
+  if (!client) {
+    showToast('Please add a client first', 'error');
+    switchView('roster');
+    return;
+  }
+
+  const config = {
+    goal: getSelectedChip('goal-chips') || client.goal,
+    equipment: [...document.querySelectorAll('#equipment-chips .chip.selected')].map(c => c.dataset.val),
+    split: document.getElementById('split-override').value || 'auto',
+    numPhases: parseInt(document.getElementById('num-phases').value),
+    weeksPerPhase: parseInt(document.getElementById('weeks-per-phase').value),
+    injuries: document.getElementById('injuries-input').value || client.injuries || '',
+    imbalances: document.getElementById('imbalances-input').value || '',
+    coachNotes: document.getElementById('coach-notes-input').value || '',
+    cardioType: document.getElementById('cardio-type').value,
+    cardioDays: document.getElementById('cardio-days').value
+  };
+
+  APP.builderConfig = config;
+  goToStep(2);
+  const s2 = document.getElementById('builder-step-2');
+  if (s2) s2.style.display = 'flex';
+
+  function setMsg(title, sub) {
+    document.getElementById('loading-msg').textContent = title;
+    document.getElementById('loading-sub').textContent = sub;
+  }
+
+  try {
+    // Step 1: Generate coaching summary + phase plan (no exercises yet)
+    setMsg('Analyzing client profile...', 'Building periodisation strategy...');
+    const planPrompt = buildPlanPrompt(client, config);
+    const planResponse = await callClaudeAPI(planPrompt);
+    const plan = parseAIResponse(planResponse);
+
+    // Step 2: Generate each phase separately
+    const phases = [];
+    for (let i = 0; i < plan.phases.length; i++) {
+      const ph = plan.phases[i];
+      setMsg(`Building Phase ${i+1}: ${ph.name}...`, `Generating exercises for ${ph.methodology}...`);
+      const phasePrompt = buildPhasePrompt(client, config, ph, i+1, plan.phases.length);
+      const phaseResponse = await callClaudeAPI(phasePrompt);
+      const phaseData = parseAIResponse(phaseResponse);
+      phases.push({ ...ph, sessions: phaseData.sessions || [] });
+    }
+
+    // Step 3: Generate cardio
+    setMsg('Adding cardio protocol...', 'Almost done!');
+    const cardioPrompt = buildCardioPrompt(client, config);
+    const cardioResponse = await callClaudeAPI(cardioPrompt);
+    const cardioData = parseAIResponse(cardioResponse);
+
+    APP.currentProgram = {
+      id: Date.now().toString(),
+      clientId: client.id,
+      clientName: client.name,
+      config,
+      coachingSummary: plan.coachingSummary || '',
+      phases,
+      cardio: cardioData.cardio || {},
+      createdAt: new Date().toISOString()
+    };
+
+    renderProgramReview();
+    goToStep(3);
+    // Auto-save immediately
+    await saveCurrentProgram();
+    showToast(APP.currentClient.name + "'s program auto-saved");
+
+  } catch(err) {
+    if (err.message === 'NO_KEY') {
+      showToast('Please enter your Anthropic API key in the banner above', 'error');
+      const ki = document.getElementById('api-key-input');
+      if (ki) ki.focus();
+    } else {
+      showToast('Error: ' + err.message, 'error');
+      console.error('Generate error:', err);
+    }
+    try { goToStep(1); } catch(e2) { switchView('roster'); }
+  }
+  } catch(outerErr) {
+    console.error('Outer error:', outerErr);
+    showToast('Unexpected error. Please go to Clients and click Build Program again.', 'error');
+    switchView('roster');
+  }
+}
+
+function buildPlanPrompt(client, config) {
+  const goalMap = {
+    fat_loss: 'Fat Loss', muscle_gain: 'Muscle Gain', body_recomp: 'Body Recomposition',
+    strength: 'Strength', athletic: 'Athletic Performance', maintenance: 'Maintenance'
+  };
+  const phaseLogic = {
+    fat_loss: ['General Preparatory GBC','Hypertrophy Supersets','Functional Hypertrophy'],
+    muscle_gain: ['Hypertrophy GBC','German Volume Training','Functional Hypertrophy + 5x5'],
+    body_recomp: ['General Preparatory GBC','Hypertrophy Supersets','Functional Hypertrophy'],
+    strength: ['Hypertrophy Base','Functional Hypertrophy','Strength 5x5'],
+    athletic: ['Hypertrophy Base','Functional Hypertrophy','Power Development'],
+    maintenance: ['Full Body Hypertrophy','Functional Hypertrophy','Strength Maintenance']
+  };
+  const suggested = (phaseLogic[config.goal] || phaseLogic.maintenance).slice(0, config.numPhases);
+
+  return `You are an elite ASP-certified strength coach. Return ONLY valid JSON, no markdown.
+
+CLIENT: ${client.name}, ${client.gender}, ${client.trainingAge} training age, ${client.fitnessLevel} fitness level, ${client.bodyType} body type, ${client.days} days/week
+GOAL: ${goalMap[config.goal]}
+INJURIES: ${config.injuries || 'None'}
+IMBALANCES: ${config.imbalances || 'None'}
+PHASES REQUESTED: ${config.numPhases} phases of ${config.weeksPerPhase} weeks each
+SUGGESTED PHASE NAMES: ${suggested.join(' → ')}
+
+Return this JSON structure exactly:
+{"coachingSummary":"2 paragraphs explaining the program rationale for this specific client","phases":[{"number":1,"name":"Phase 1 name","methodology":"e.g. German Body Composition","type":"Accumulation","weeks":${config.weeksPerPhase},"split":"e.g. Full Body A/B","trainingEffect":"e.g. Muscular Endurance + Hypertrophy","coachingNote":"Why this phase for this client"}]}`;
+}
+
+function buildPhasePrompt(client, config, phase, phaseNum, totalPhases) {
+  const splitSessions = {
+    '2day_full': ['Session A — Full Body','Session B — Full Body'],
+    '2day_ant_post': ['Session A — Anterior Chain','Session B — Posterior Chain'],
+    '3day_upper_lower': ['Session A — Upper Body','Session B — Lower Body','Session C — Arms'],
+    '4day_bro': ['Session A — Chest + Biceps','Session B — Back + Triceps','Session C — Legs + Abs','Session D — Shoulders + Calves'],
+    'gbc': ['Session A — Full Body','Session B — Full Body'],
+    'auto': phase.split ? [phase.split] : ['Session A — Full Body','Session B — Full Body']
+  };
+  const sessions = splitSessions[config.split] || splitSessions['auto'];
+
+  return `You are an elite ASP-certified strength coach. Return ONLY valid JSON, no markdown.
+
+CLIENT: ${client.name}, ${client.gender}, ${client.trainingAge}, ${client.fitnessLevel}, ${client.bodyType}
+EQUIPMENT: ${config.equipment.join(', ')}
+INJURIES: ${config.injuries || 'None'}
+IMBALANCES: ${config.imbalances || 'None'}
+
+GENERATE EXERCISES FOR: Phase ${phaseNum} of ${totalPhases} — ${phase.name}
+Methodology: ${phase.methodology}
+Training Effect: ${phase.trainingEffect}
+Type: ${phase.type}
+
+ASP RULES:
+- Training order: compound free weights first, then isolation, then machines
+- Rep ranges: ${phase.type === 'Accumulation' ? '10-15 for endurance, 7-12 for hypertrophy' : '4-6 for functional hypertrophy, 1-3 for strength'}
+- Tempo: 4-digit system. Use 3-4s eccentric for hypertrophy phases
+- Rest: ${phase.type === 'Accumulation' ? '30-60s between supersets' : '90-180s between sets'}
+- 3 weeks of progressive overload per exercise (increase sets or decrease rest each week)
+- 4-5 exercises per session max
+- Avoid exercises aggravating: ${config.injuries || 'none'}
+- Address imbalances with unilateral work if needed
+
+SESSIONS TO GENERATE: ${sessions.join(', ')}
+
+Return this JSON exactly:
+{"sessions":[{"name":"${sessions[0]}","exercises":[{"order":"A1","name":"Exercise name — grip/angle","weeklyData":[{"week":1,"reps":"12-15","sets":2,"tempo":"3011","rest":60},{"week":2,"reps":"12-15","sets":3,"tempo":"3011","rest":45},{"week":3,"reps":"10-12","sets":4,"tempo":"3011","rest":30}],"coachingNote":"Technique cue"}]}]}`;
+}
+
+function buildCardioPrompt(client, config) {
+  return `You are an elite ASP-certified strength coach. Return ONLY valid JSON, no markdown.
+
+CLIENT: ${client.name}, ${client.gender}, goal: ${config.goal}
+CARDIO TYPE: ${config.cardioType}, ${config.cardioDays}x per week
+
+ASP cardio rules: HIIT preferred over steady state. Steady state plateaus after 6 weeks and raises cortisol. HIIT generates HGH and IGF-1, burns calories 24hrs post-session. For females: 1-2 min work bouts at 80-90% effort, 2:1 or 3:1 work-to-rest ratio.
+
+Return this JSON exactly:
+{"cardio":{"type":"${config.cardioType}","protocol":"Specific protocol e.g. Sprint 30s at 90% effort / Walk 60s — repeat 10 rounds","frequency":"${config.cardioDays}x per week","duration":"20-25 minutes","timing":"Post-workout or separate session","progressionNotes":"How to progress across phases","warnings":"Any notes for this client"}}`;
+}
+
+function buildAIPrompt(client, config) {
+  const goalMap = {
+    fat_loss: 'Fat Loss (primary: muscular endurance + hypertrophy, high metabolic demand)',
+    muscle_gain: 'Muscle Gain / Hypertrophy (primary: sarcoplasmic hypertrophy focus)',
+    body_recomp: 'Body Recomposition (fat loss + muscle gain simultaneously)',
+    strength: 'Strength Development (functional hypertrophy → strength progression)',
+    athletic: 'Athletic Performance (functional hypertrophy + power)',
+    maintenance: 'Maintenance (moderate volume, all training effects)'
+  };
+
+  const bodyTypeMap = {
+    ectomorph: 'Ectomorph — lean, hard gainer. Needs higher volume, moderate intensity, more compound movements, minimal cardio.',
+    mesomorph: 'Mesomorph — athletic build, responds well to training. Balanced approach works.',
+    endomorph: 'Endomorph — tends to store fat easily. Prioritise metabolic training, GBC/Death Circuits, HIIT cardio.',
+    ecto_meso: 'Ecto-Mesomorph — lean athletic. Can handle moderate-high volume.',
+    endo_meso: 'Endo-Mesomorph — muscular but carries extra fat. Focus on body recomp approach.'
+  };
+
+  return `You are Coach Paul's elite AI programming assistant. You have deep expertise in the Australian Strength Performance (ASP) Level 1 Coach Certification methodology.
+
+CLIENT PROFILE:
+- Name: ${client.name}
+- Gender: ${client.gender}
+- Training Age: ${client.trainingAge}
+- Fitness Level: ${client.fitnessLevel}
+- Body Type: ${bodyTypeMap[client.bodyType] || client.bodyType}
+- Days Available: ${client.days}x per week
+- Primary Goal: ${goalMap[config.goal] || config.goal}
+- Available Equipment: ${config.equipment.join(', ')}
+- Injuries/Limitations: ${config.injuries || 'None reported'}
+- Muscle Imbalances: ${config.imbalances || 'None reported'}
+- Coach Notes: ${config.coachNotes || 'None'}
+
+PROGRAM STRUCTURE REQUESTED:
+- ${config.numPhases} phases, ${config.weeksPerPhase} weeks each
+- Training Split: ${config.split === 'auto' ? 'Auto-select best split' : config.split}
+- Cardio: ${config.cardioType}, ${config.cardioDays}x per week
+
+ASP METHODOLOGY RULES YOU MUST FOLLOW:
+1. Training Order: Free weights > machines, larger > smaller muscles, compound > isolation, neurological > metabolic, more technical > less technical, higher velocity > lower velocity
+2. Tempo: Use 4-digit system (Eccentric-ISO pause-Concentric-ISO pause). Eccentric 4-6s for max hypertrophy.
+3. Rep Ranges: Muscular Endurance 13+, Hypertrophy 7-12, Functional Hypertrophy 4-6, Strength 1-3, Power 1-3
+4. TUT: Muscular Endurance >75s, Hypertrophy 40-75s, Functional Hypertrophy 20-40s, Strength 10-20s
+5. Rest: Muscular Endurance 0-60s, Hypertrophy 45-120s, Functional Hypertrophy 120-240s, Strength 240-300s
+6. Weight Progression: 2-4% increase per session within a phase
+7. Program Duration: Change program after 6-8 exposures (6-8 workouts of the same program)
+8. Workout Duration: Maximum 45-60 minutes excluding warm-up
+9. For fat loss: Prioritise GBC, Death Circuits, superset-based training with short rest
+10. For females: Consider steeper Q-angle, VMO strengthening, wider squat stance, estrogen-related fat storage in lower body
+11. Periodisation: Accumulation phases (higher volume/lower intensity) → Intensification phases (lower volume/higher intensity)
+12. Bang-for-buck exercises first: deadlifts, squats, bench press, overhead press, chin-ups, rows
+13. Avoid exercises that aggravate stated injuries
+14. If imbalances noted, use unilateral exercises and let weaker side set the rep count
+15. HIIT cardio preferred over steady-state. Women: 1-2 min work bouts at 80-90% effort, 2:1 or 3:1 work-to-rest.
+
+PHASE LOGIC based on goal:
+- Fat Loss: Phase 1 = GBC/Death Circuits (Accumulation) → Phase 2 = Hypertrophy Supersets (Accumulation) → Phase 3 = Functional Hypertrophy (Intensification)
+- Muscle Gain: Phase 1 = GBC/Hypertrophy → Phase 2 = GVT or Hypertrophy Supersets → Phase 3 = Functional Hypertrophy + 5x5
+- Strength: Phase 1 = Hypertrophy → Phase 2 = Functional Hypertrophy → Phase 3 = 5x5 / 5-4-3-2-1 / Cluster
+- Body Recomp: Same as Fat Loss but with more muscle-building volume in Phase 2-3
+
+RESPOND IN THIS EXACT JSON FORMAT (no markdown, no backticks, pure JSON):
+{
+  "coachingSummary": "2-3 paragraph coaching rationale explaining why this program was designed this way for this specific client. Be specific about the client's profile. Mention key considerations like body type, gender, injuries, training age. Sound like an experienced strength coach.",
+  "phases": [
+    {
+      "number": 1,
+      "name": "Phase name (e.g. General Preparatory / GBC)",
+      "methodology": "e.g. German Body Composition",
+      "type": "Accumulation",
+      "weeks": ${config.weeksPerPhase},
+      "split": "e.g. Full Body A/B",
+      "trainingEffect": "e.g. Muscular Endurance + Hypertrophy",
+      "coachingNote": "Specific note about this phase and why it fits this client",
+      "sessions": [
+        {
+          "name": "Session A — e.g. Full Body / Lower Emphasis",
+          "exercises": [
+            {
+              "order": "A1",
+              "name": "Exercise name — specific grip/angle/stance",
+              "weeklyData": [
+                {"week": 1, "reps": "12-15", "sets": 2, "tempo": "2011", "rest": 60},
+                {"week": 2, "reps": "12-15", "sets": 3, "tempo": "2011", "rest": 45},
+                {"week": 3, "reps": "10-12", "sets": 4, "tempo": "3011", "rest": 30}
+              ],
+              "coachingNote": "Technique cue or reason for selection"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "cardio": {
+    "type": "${config.cardioType}",
+    "protocol": "Detailed protocol e.g. Sprint 30s at 90% / Walk 60s — repeat 10 rounds",
+    "frequency": "${config.cardioDays}x per week",
+    "duration": "e.g. 20-25 minutes",
+    "timing": "e.g. Post-workout or separate session",
+    "progressionNotes": "How to progress cardio across phases",
+    "warnings": "Any cardio considerations for this client"
+  }
+}
+
+CRITICAL: Return ONLY pure valid JSON. No markdown fences, no text before or after the JSON object. Keep to 5 exercises per session max. Include exactly 3 weeks of progression per exercise. Be concise with exercise names.`;
+}
+
+async function callClaudeAPI(prompt) {
+  const raw = APP.apiKey || localStorage.getItem('asp_api_key') || '';
+  const key = raw.replace(/[^ -~]/g, '').replace(/\s/g, '').trim();
+  if (!key) { throw new Error('NO_KEY'); }
+  const response = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': key,
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-direct-browser-access': 'true'
+    },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-5',
+      max_tokens: 4000,
+      messages: [{ role: 'user', content: prompt }]
+    })
+  });
+
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}));
+    throw new Error(`API error ${response.status}: ${err?.error?.message || 'Unknown'}`);
+  }
+  const data = await response.json();
+  const text = data.content.filter(b => b.type === 'text').map(b => b.text).join('');
+  return text;
+}
+
+function saveApiKey() {
+  let raw = document.getElementById('api-key-input').value;
+  // Strip ALL non-printable, non-ASCII, and whitespace characters
+  const key = raw.replace(/[^ -~]/g, '').replace(/\s/g, '').trim();
+  document.getElementById('api-key-input').value = key;
+  if (!key || key.length < 20) { 
+    document.getElementById('key-status').textContent = 'Key too short - paste full key';
+    document.getElementById('key-status').style.color = '#e8003d';
+    return; 
+  }
+  APP.apiKey = key;
+  localStorage.setItem('asp_api_key', key);
+  document.getElementById('api-key-input').value = '••••••••••••••••••••••••••••••••';
+  document.getElementById('key-status').textContent = 'Key saved!';
+  document.getElementById('key-status').style.color = '#00c97a';
+  document.getElementById('api-key-banner').style.borderBottomColor = '#00c97a';
+}
+
+function parseAIResponse(text) {
+  let clean = text.replace(/```json\s*/g, '').replace(/```\s*/g, '').trim();
+  const start = clean.indexOf('{');
+  const end = clean.lastIndexOf('}');
+  if (start === -1 || end === -1) throw new Error('No JSON found in response');
+  clean = clean.substring(start, end + 1);
+  try { return JSON.parse(clean); } catch(e) {}
+  // Fix 1: trailing commas
+  clean = clean.replace(/,\s*([}\]])/g, '$1');
+  try { return JSON.parse(clean); } catch(e) {}
+  // Fix 2: unescaped quotes inside strings - replace smart quotes
+  clean = clean.replace(/[\u2018\u2019]/g, "\'").replace(/[\u201C\u201D]/g, '\\"');
+  try { return JSON.parse(clean); } catch(e) {}
+  // Fix 3: find last complete phase and truncate to valid JSON
+  try {
+    const phaseEnd = clean.lastIndexOf('"cardio"');
+    if (phaseEnd > 0) {
+      let partial = clean.substring(0, phaseEnd);
+      // Close any open arrays/objects
+      const opens = (partial.match(/{/g)||[]).length - (partial.match(/}/g)||[]).length;
+      const arrOpens = (partial.match(/\[/g)||[]).length - (partial.match(/\]/g)||[]).length;
+      for(let i=0;i<arrOpens;i++) partial += ']';
+      for(let i=0;i<opens;i++) partial += '}';
+      return JSON.parse(partial);
+    }
+  } catch(e) {}
+  // Fix 4: extract just phases array manually
+  const phasesMatch = clean.match(/"phases"\s*:\s*(\[.*?\](?=\s*,\s*"cardio"))/s);
+  if (phasesMatch) {
+    try {
+      const phases = JSON.parse(phasesMatch[1]);
+      const summaryMatch = clean.match(/"coachingSummary"\s*:\s*"(.*?)(?<!\\)"/s);
+      return { coachingSummary: summaryMatch ? summaryMatch[1] : '', phases, cardio: { type: 'hiit', protocol: 'Sprint 30s / Rest 60s x 10 rounds', frequency: '2x per week', duration: '20 mins', timing: 'Post-workout' }};
+    } catch(e2) {}
+  }
+  throw new Error('Could not parse AI response. Please try generating again.');
+}
+
+// ===== RENDER PROGRAM =====
+function renderProgramReview() {
+  const prog = APP.currentProgram;
+  if (!prog) return;
+
+  // Title
+  const goalLabels = {
+    fat_loss: 'Fat Loss', muscle_gain: 'Muscle Gain', body_recomp: 'Body Recomp',
+    strength: 'Strength', athletic: 'Athletic', maintenance: 'Maintenance'
+  };
+  document.getElementById('program-title-display').innerHTML = `${prog.clientName}'s <span>Program</span>`;
+  document.getElementById('program-sub-display').textContent =
+    `${goalLabels[prog.config?.goal] || 'Custom'} · ${prog.phases?.length || 0} Phases · Generated ${new Date(prog.createdAt).toLocaleDateString()}`;
+
+  // Coaching summary
+  const summaryEl = document.getElementById('ai-coaching-summary');
+  if (prog.coachingSummary) {
+    summaryEl.innerHTML = prog.coachingSummary.split('\n\n').map(p =>
+      `<p style="margin-bottom:12px">${p}</p>`
+    ).join('');
+  }
+
+  // Phases
+  const container = document.getElementById('phases-container');
+  container.innerHTML = '';
+
+  if (!prog.phases) return;
+
+  prog.phases.forEach((phase, pi) => {
+    const phaseEl = document.createElement('div');
+
+    const typeColor = phase.type === 'Accumulation' ? 'badge-green' : 'badge-red';
+
+    phaseEl.innerHTML = `
+      <div class="phase-header ${pi === 0 ? 'open' : ''}" onclick="togglePhase(${pi})">
+        <div class="phase-title-group">
+          <div class="phase-number">${phase.number}</div>
+          <div>
+            <div class="phase-name">${phase.name}</div>
+            <div style="font-size:13px; color:var(--text2); margin-top:2px">${phase.methodology || ''}</div>
+          </div>
+        </div>
+        <div class="phase-meta">
+          <span class="badge ${typeColor}">${phase.type}</span>
+          <span class="badge badge-gray">${phase.weeks}w</span>
+          <span class="badge badge-gray">${phase.trainingEffect || ''}</span>
+          <span style="color:var(--text2); font-size:20px">${pi === 0 ? '▲' : '▼'}</span>
+        </div>
+      </div>
+      <div class="phase-body ${pi === 0 ? 'open' : ''}" id="phase-body-${pi}">
+        ${phase.coachingNote ? `<div class="coaching-note" style="margin-bottom:20px"><strong>Coaching Rationale:</strong> ${phase.coachingNote}</div>` : ''}
+        ${renderPhaseSessions(phase, pi)}
+      </div>
+    `;
+    container.appendChild(phaseEl);
+  });
+
+  // Cardio
+  renderCardioOutput();
+
+  // Generate export text
+  generateExportText();
+}
+
+function togglePhase(pi) {
+  const headers = document.querySelectorAll('.phase-header');
+  const bodies = document.querySelectorAll('.phase-body');
+  const chevrons = document.querySelectorAll('.phase-header > .phase-meta > span:last-child');
+
+  const isOpen = bodies[pi].classList.contains('open');
+  bodies[pi].classList.toggle('open', !isOpen);
+  headers[pi].classList.toggle('open', !isOpen);
+  chevrons[pi].textContent = !isOpen ? '▲' : '▼';
+}
+
+function renderPhaseSessions(phase, pi) {
+  if (!phase.sessions || !phase.sessions.length) return '<p style="color:var(--text2)">No sessions generated.</p>';
+
+  const sessionTabsHtml = phase.sessions.map((s, si) =>
+    `<div class="session-tab ${si === 0 ? 'active' : ''}" onclick="switchSession(${pi}, ${si})">${s.name || `Session ${si+1}`}</div>`
+  ).join('');
+
+  const sessionsHtml = phase.sessions.map((session, si) => `
+    <div class="session-content" id="session-${pi}-${si}" style="display:${si === 0 ? 'block' : 'none'}">
+      <div class="program-table-wrap">
+        <table class="program-table">
+          <thead>
+            <tr>
+              <th>Order</th>
+              <th>Exercise</th>
+              <th>Week</th>
+              <th>Reps</th>
+              <th>Sets</th>
+              <th>Tempo</th>
+              <th>Rest (s)</th>
+              <th>Weight</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${renderExerciseRows(session.exercises, pi, si)}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `).join('');
+
+  return `
+    <div class="session-tabs">${sessionTabsHtml}</div>
+    ${sessionsHtml}
+  `;
+}
+
+function renderExerciseRows(exercises, pi, si) {
+  if (!exercises) return '';
+  let rows = '';
+  exercises.forEach((ex, ei) => {
+    const weeks = ex.weeklyData || [{ week: 1, reps: ex.reps || '—', sets: ex.sets || '—', tempo: ex.tempo || '—', rest: ex.rest || '—' }];
+    weeks.forEach((wk, wi) => {
+      rows += `
+        <tr>
+          ${wi === 0 ? `<td class="order-cell" rowspan="${weeks.length}">${ex.order || '—'}</td>` : ''}
+          ${wi === 0 ? `
+            <td rowspan="${weeks.length}">
+              <div class="exercise-cell">
+                <div>
+                  <div class="exercise-name" id="ex-name-${pi}-${si}-${ei}">${ex.name || '—'}</div>
+                  ${ex.coachingNote ? `<div class="exercise-note">💡 ${ex.coachingNote}</div>` : ''}
+                  <button class="swap-btn" data-pi="${pi}" data-si="${si}" data-ei="${ei}">⇄ swap</button>
+                </div>
+              </div>
+            </td>
+          ` : ''}
+          <td style="color:var(--text3); font-size:12px; font-weight:600">W${wk.week}</td>
+          <td>${wk.reps || '—'}</td>
+          <td>${wk.sets || '—'}</td>
+          <td style="font-family:monospace; color:var(--gold)">${wk.tempo || '—'}</td>
+          <td>${wk.rest || '—'}</td>
+          <td><input class="inline-edit" style="width:60px" placeholder="kg" /></td>
+        </tr>
+      `;
+    });
+  });
+  return rows;
+}
+
+// Delegate swap button clicks from phases container
+document.addEventListener('click', function(e) {
+  const btn = e.target.closest('.swap-btn');
+  if (!btn) return;
+  const pi = parseInt(btn.dataset.pi);
+  const si = parseInt(btn.dataset.si);
+  const ei = parseInt(btn.dataset.ei);
+  const exName = APP.currentProgram?.phases?.[pi]?.sessions?.[si]?.exercises?.[ei]?.name || '';
+  openSwap(pi, si, ei, exName);
+});
+
+function switchSession(pi, si) {
+  // Hide all sessions in phase
+  const phase = APP.currentProgram.phases[pi];
+  phase.sessions.forEach((_, i) => {
+    const el = document.getElementById(`session-${pi}-${i}`);
+    if (el) el.style.display = 'none';
+  });
+
+  // Show selected
+  const target = document.getElementById(`session-${pi}-${si}`);
+  if (target) target.style.display = 'block';
+
+  // Update tabs
+  const phaseBodies = document.querySelectorAll('.phase-body');
+  if (phaseBodies[pi]) {
+    phaseBodies[pi].querySelectorAll('.session-tab').forEach((t, i) => {
+      t.classList.toggle('active', i === si);
+    });
+  }
+}
+
+function renderCardioOutput() {
+  const cardio = APP.currentProgram?.cardio;
+  if (!cardio || cardio.type === 'none') {
+    document.getElementById('cardio-output').innerHTML = '';
+    return;
+  }
+
+  document.getElementById('cardio-output').innerHTML = `
+    <div class="cardio-block">
+      <div class="cardio-title">🏃 Cardio Protocol</div>
+      <div class="grid-2" style="gap:16px">
+        <div>
+          <div style="font-size:12px; color:var(--text3); text-transform:uppercase; letter-spacing:1px; margin-bottom:6px; font-family:var(--font-display); font-weight:700">Protocol</div>
+          <div style="font-size:14px; color:var(--text); line-height:1.6">${cardio.protocol || '—'}</div>
+        </div>
+        <div>
+          <div style="font-size:12px; color:var(--text3); text-transform:uppercase; letter-spacing:1px; margin-bottom:6px; font-family:var(--font-display); font-weight:700">Details</div>
+          <div style="font-size:13px; color:var(--text2); line-height:1.8">
+            📅 <strong>${cardio.frequency}</strong> &nbsp;|&nbsp; ⏱ <strong>${cardio.duration}</strong><br>
+            🕐 ${cardio.timing || '—'}
+          </div>
+        </div>
+      </div>
+      ${cardio.progressionNotes ? `<div class="coaching-note" style="margin-top:14px"><strong>Progression:</strong> ${cardio.progressionNotes}</div>` : ''}
+      ${cardio.warnings ? `<div class="coaching-note" style="margin-top:8px; border-left-color:var(--gold)"><strong>⚠ Note:</strong> ${cardio.warnings}</div>` : ''}
+    </div>
+  `;
+}
+
+// ===== SWAP EXERCISE =====
+function openSwap(pi, si, ei, currentName) {
+  APP.swapTarget = { pi, si, ei };
+  const name = currentName || APP.currentProgram?.phases?.[pi]?.sessions?.[si]?.exercises?.[ei]?.name || '—';
+  document.getElementById('swap-current').textContent = name;
+  document.getElementById('swap-new-input').value = '';
+  openModal('swap-modal');
+}
+
+function confirmSwap() {
+  const newName = document.getElementById('swap-new-input').value.trim();
+  if (!newName) { showToast('Enter a replacement exercise', 'error'); return; }
+
+  const { pi, si, ei } = APP.swapTarget;
+  if (APP.currentProgram.phases[pi].sessions[si].exercises[ei]) {
+    const oldName = APP.currentProgram.phases[pi].sessions[si].exercises[ei].name;
+    APP.currentProgram.phases[pi].sessions[si].exercises[ei].name = newName;
+    APP.currentProgram.phases[pi].sessions[si].exercises[ei].coachingNote =
+      `Swapped from: ${oldName} (${document.getElementById('swap-reason').value})`;
+
+    // Update DOM
+    const nameEl = document.getElementById(`ex-name-${pi}-${si}-${ei}`);
+    if (nameEl) nameEl.textContent = newName;
+  }
+
+  closeModal('swap-modal');
+  showToast(`Exercise swapped to: ${newName}`);
+}
+
+// ===== EXPORT =====
+function generateExportText() {
+  if (!APP.currentProgram) return;
+  const prog = APP.currentProgram;
+  let text = `PROGRAM: ${prog.clientName}\n`;
+  text += `Generated: ${new Date(prog.createdAt).toLocaleDateString()}\n`;
+  text += `Goal: ${prog.config?.goal || '—'}\n\n`;
+
+  if (prog.coachingSummary) {
+    text += `COACHING SUMMARY:\n${prog.coachingSummary}\n\n`;
+  }
+
+  (prog.phases || []).forEach(phase => {
+    text += `${'='.repeat(60)}\n`;
+    text += `PHASE ${phase.number}: ${phase.name}\n`;
+    text += `Type: ${phase.type} | Method: ${phase.methodology} | Duration: ${phase.weeks} weeks\n`;
+    if (phase.coachingNote) text += `Note: ${phase.coachingNote}\n`;
+    text += `${'='.repeat(60)}\n\n`;
+
+    (phase.sessions || []).forEach(session => {
+      text += `--- ${session.name} ---\n`;
+      text += `Order | Exercise | Week | Reps | Sets | Tempo | Rest\n`;
+      (session.exercises || []).forEach(ex => {
+        (ex.weeklyData || []).forEach(wk => {
+          text += `${ex.order} | ${ex.name} | W${wk.week} | ${wk.reps} | ${wk.sets} | ${wk.tempo} | ${wk.rest}s\n`;
+        });
+      });
+      text += '\n';
+    });
+  });
+
+  if (prog.cardio && prog.cardio.type !== 'none') {
+    text += `${'='.repeat(60)}\nCARDIO PROTOCOL\n${'='.repeat(60)}\n`;
+    text += `Type: ${prog.cardio.type}\nProtocol: ${prog.cardio.protocol}\n`;
+    text += `Frequency: ${prog.cardio.frequency} | Duration: ${prog.cardio.duration}\n`;
+    text += `Timing: ${prog.cardio.timing}\n`;
+    if (prog.cardio.progressionNotes) text += `Progression: ${prog.cardio.progressionNotes}\n`;
+  }
+
+  const el = document.getElementById('export-text-block');
+  if (el) el.textContent = text;
+  return text;
+}
+
+function copyTrainerizeFormat() {
+  const text = generateExportText();
+  navigator.clipboard.writeText(text).then(() => {
+    showToast('Copied to clipboard — paste into Trainerize');
+  }).catch(() => {
+    showToast('Copy failed — select text manually', 'error');
+  });
+}
+
+async function saveToRoster() {
+  await saveCurrentProgram();
+  showToast(`Program saved to ${APP.currentClient.name}'s profile`);
+  renderRoster();
+}
+
+// ===== INIT =====
+(function loadApiKey() {
+  const saved = localStorage.getItem('asp_api_key');
+  if (saved) {
+    APP.apiKey = saved;
+    document.getElementById('api-key-input').value = saved.substring(0, 10) + '••••••••••••';
+    document.getElementById('key-status').textContent = 'Key loaded';
+    document.getElementById('key-status').style.color = '#00c97a';
+    document.getElementById('api-key-banner').style.borderBottomColor = '#00c97a';
+  }
+})();
+loadData();
+</script>
+</body>
+</html>
